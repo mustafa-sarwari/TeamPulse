@@ -1,38 +1,49 @@
-# TeamPulse task board — full-stack project
+# TeamPulse — teams, tasks and relationship-safe updates
 
-Manage teams and tasks with account ownership, status, priority, due dates, and relationship-safe changes.
+A task board for organizing work by team. Create a team, add tasks, and move work from To do through In progress to Done.
 
-**Frontend:** HTML, CSS, and JavaScript. **Backend:** Node.js 24, HTTP API, SQLite, and account sessions.
+**Demo status:** Local full-stack app; no cloud deployment required.
 
-Tasks must reference a team owned by the current account. Team renames update related tasks in the same transaction. Deleting a team with tasks is blocked, so tasks cannot become orphaned. Each account owns its own board.
+![Main application interface](docs/screenshots/main.png)
+
+![Saved result of the workflow](docs/screenshots/saved.png)
+
+[Watch the short local demo](docs/demos/walkthrough.mp4) · [Repeat the demo](docs/DEMO.md)
+
+## Main workflow
+
+Create a team → add a task → change its status → reopen the board to see the saved change.
+
+## Architecture and decisions
+
+HTML, CSS and browser JavaScript → same-origin Node.js 24 HTTP API → SQLite records and account sessions.
+
+- Tasks must reference a team belonging to the signed-in account.
+- Renaming a team updates its related tasks in the same transaction. Deleting a team with tasks is rejected to prevent orphaned records.
+- The board offers status changes; the account workspace adds priority, due dates, search and activity.
+
+Accounts use salted scrypt password hashes and expiring HttpOnly sessions. The shared account/API foundation is reused across these portfolio applications; the domain behavior above is specific to this project.
 
 ## Run locally
 
-```bash
+Use Node.js 24. From this repository in PowerShell:
+
+```powershell
 npm run start:api
 ```
 
-Open <http://localhost:4000>, choose **Sign in · Account**, and create your local owner account. **My workspace** opens the stored workflows. The first account manages owner-only resources; later accounts receive member access and private account data.
-
-## Implementation
-
-- Salted scrypt password hashes, rotated HttpOnly sessions, seven-day expiry, and owner/member roles.
-- SQLite-backed `teams`, `tasks` workflows with access checks and server-side validation.
-- Connected account screens for saved records, search, paging, and activity; resource permissions control available actions.
-- Transactional writes, retry keys, version-aware edits to mutable records, bounded requests, and protected server files.
-
-[Routes, storage design, and access rules](docs/backend.md) · [Workspace preview](docs/workspace-preview.jpg)
-
-![Account workspace](docs/workspace-preview.jpg)
+Open http://localhost:4000. Choose **Sign in · Account**, then **Create an account**. Use a password of 12–128 characters. The first account receives owner access; later accounts receive member access. Saved local data lives in the ignored `.data/` directory.
 
 ## Verification
 
-`npm run test:api` passes **4 backend tests**, covering account security, session expiry/persistence, access control, validation, and the repository workflow.
+```powershell
+npm run test:api
+```
 
-The account/resource flow passes browser checks at 375px and 1280px without page JavaScript errors or horizontal overflow in those flows. [GitHub Actions](.github/workflows/fullstack.yml) runs backend checks on pushes and pull requests.
+The backend suite exercises account security and the application’s domain workflow. See [GitHub Actions](.github/workflows/fullstack.yml) and [backend reference](docs/backend.md). Capture details and their limits are recorded in [the demo guide](docs/DEMO.md).
 
-## Project context
+## Limits
 
-[Mustafa Sarwari](https://github.com/mustafa-sarwari) — junior full-stack developer building deeper frontend integration, server validation, authentication, database, and testing skills. The HTTP/account workspace foundation is reused across these portfolio projects; each project’s domain behavior is described above. Original community content, educational fixtures, and licenses remain attributed.
+This is a local task application. It does not implement live multi-user collaboration, WebSockets, Firestore or AI insights.
 
-A Node runtime is required for accounts, persistence, provider proxies, and webhooks. Static previews show frontend assets. Demonstration orders do not process payments; stored requests are not emailed. Live provider/store credentials have not been exercised by the fixture tests.
+Built and maintained by [Mustafa Sarwari](https://github.com/mustafa-sarwari). Existing source credits and licenses are preserved.
